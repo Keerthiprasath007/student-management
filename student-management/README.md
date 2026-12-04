@@ -1,6 +1,6 @@
 # Student Management System
 
-A responsive student records website for adding, searching, editing, and deleting students and uploading supporting documents.
+A responsive student management website for maintaining student records and recording daily attendance.
 
 ## Run
 
@@ -11,4 +11,6 @@ npm start
 
 Open http://localhost:3000.
 
-Student records are stored in `data/students.json`; uploaded files are stored in `uploads/`.
+Student records are stored in `data/students.json`; daily attendance records are stored in `data/attendance.json`.
+
+The Attendance dashboard supports date and course filters, student search, Present/Absent/Late statuses, an attendance rate, and a one-click mark-all-present action. Attendance changes are saved automatically.

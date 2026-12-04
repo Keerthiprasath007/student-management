@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Fees — Student fee management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#" aria-label="Northstar Academy home">
+          <span class="brand-mark">N</span>
+          <span class="brand-name">northstar<span>academy</span></span>
+        </a>
+
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="nav-list">
+          <a class="nav-link" href="#overview"><span class="nav-icon">⌂</span>Overview</a>
+          <a class="nav-link" href="#students"><span class="nav-icon">♙</span>Students</a>
+          <a class="nav-link active" href="#fees" aria-current="page"><span class="nav-icon">$</span>Fee management</a>
+          <a class="nav-link" href="#reports"><span class="nav-icon">▤</span>Reports</a>
+          <a class="nav-link" href="#settings"><span class="nav-icon">⚙</span>Settings</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="help-card">
+            <div class="help-icon">✦</div>
+            <strong>Need a hand?</strong>
+            <p>Our support team is here to help you.</p>
+            <a href="mailto:support@northstar.example">Contact support <span>↗</span></a>
+          </div>
+          <button class="profile-button" type="button" aria-label="Signed in as Alex Morgan">
+            <span class="avatar avatar-admin">AM</span>
+            <span class="profile-copy"><strong>Alex Morgan</strong><small>School admin</small></span>
+            <span class="profile-menu" aria-hidden="true">···</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong>Fee management</strong></div>
+          <div class="topbar-actions">
+            <div class="academic-year"><span class="year-dot"></span> Academic year 2026–27 <span class="chevron">⌄</span></div>
+            <button class="icon-button notification-button" type="button" aria-label="Notifications">
+              <span>♧</span><i></i>
+            </button>
+          </div>
+        </header>
+
+        <section class="page-heading" id="fees">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> FINANCE OVERVIEW</div>
+            <h1>Fee management</h1>
+            <p class="page-description">Keep track of student payments and outstanding balances.</p>
+          </div>
+          <div class="heading-actions">
+            <button class="button button-secondary" id="export-button" type="button"><span class="button-icon">↓</span> Export report</button>
+            <button class="button button-primary" id="reminder-button" type="button"><span class="button-icon">✉</span> Send reminders</button>
+          </div>
+        </section>
+
+        <section class="summary-grid" aria-label="Fee summary">
+          <article class="summary-card collected-card">
+            <div class="summary-top"><span class="summary-label">Total collected</span><span class="summary-icon collected-icon">↗</span></div>
+            <div class="summary-value" id="collected-total">$0</div>
+            <div class="summary-foot"><span class="trend positive">↗ 12.8%</span><span>vs. last month</span></div>
+            <div class="mini-chart collected-chart" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </article>
+          <article class="summary-card due-card">
+            <div class="summary-top"><span class="summary-label">Outstanding balance</span><span class="summary-icon due-icon">↘</span></div>
+            <div class="summary-value" id="outstanding-total">$0</div>
+            <div class="summary-foot"><span class="trend negative">↓ 4.3%</span><span>vs. last month</span></div>
+            <div class="mini-chart due-chart" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </article>
+          <article class="summary-card students-card">
+            <div class="summary-top"><span class="summary-label">Total students</span><span class="summary-icon students-icon">♙</span></div>
+            <div class="summary-value" id="student-count">0</div>
+            <div class="summary-foot"><span class="trend positive">↗ 8 new</span><span>this month</span></div>
+            <div class="student-progress"><span id="paid-progress"></span></div>
+            <div class="progress-label"><span id="paid-count">0 paid in full</span><span id="progress-percent">0%</span></div>
+          </article>
+          <article class="summary-card overdue-card">
+            <div class="summary-top"><span class="summary-label">Overdue payments</span><span class="summary-icon overdue-icon">!</span></div>
+            <div class="summary-value" id="overdue-count">0</div>
+            <div class="summary-foot"><span class="overdue-foot-dot"></span><span>Require your attention</span></div>
+            <div class="overdue-note"><span class="overdue-note-icon">!</span> Follow up with families</div>
+          </article>
+        </section>
+
+        <section class="collection-panel" aria-label="Collection progress">
+          <div class="collection-copy">
+            <span class="collection-icon">✳</span>
+            <div><strong>You’re doing great!</strong><p>You’ve collected <strong id="collection-percent">0%</strong> of this year’s fees so far.</p></div>
+          </div>
+          <div class="collection-right">
+            <span id="collection-amount">$0 of $0</span>
+            <div class="collection-track"><span id="collection-bar"></span></div>
+          </div>
+        </section>
+
+        <section class="students-section" id="students">
+          <div class="section-heading">
+            <div>
+              <h2>Student fees <span class="count-pill" id="table-count">0</span></h2>
+              <p>View and manage fee payments for all students.</p>
+            </div>
+            <button class="button button-secondary compact-button" id="table-export-button" type="button"><span class="button-icon">↓</span> Export</button>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter students by payment status">
+              <button class="filter-tab active" type="button" data-filter="all" role="tab" aria-selected="true">All students <span id="all-tab-count">0</span></button>
+              <button class="filter-tab" type="button" data-filter="paid" role="tab" aria-selected="false">Paid</button>
+              <button class="filter-tab" type="button" data-filter="partial" role="tab" aria-selected="false">Partial</button>
+              <button class="filter-tab" type="button" data-filter="overdue" role="tab" aria-selected="false">Overdue</button>
+            </div>
+            <label class="search-box">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="student-search" type="search" placeholder="Search students..." autocomplete="off" aria-label="Search students">
+              <kbd>⌘ K</kbd>
+            </label>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col"><input class="select-all" type="checkbox" aria-label="Select all students" disabled></th>
+                  <th scope="col">STUDENT</th>
+                  <th scope="col">FEE AMOUNT</th>
+                  <th scope="col">AMOUNT PAID</th>
+                  <th scope="col">BALANCE</th>
+                  <th scope="col">DUE DATE</th>
+                  <th scope="col">STATUS</th>
+                  <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="student-table-body"></tbody>
+            </table>
+            <div class="empty-state" id="empty-state" hidden>
+              <span class="empty-icon">⌕</span>
+              <strong>No students found</strong>
+              <p>Try changing your search or payment status filter.</p>
+              <button class="text-button" id="clear-filters" type="button">Clear filters</button>
+            </div>
+          </div>
+
+          <div class="table-footer">
+            <span id="table-summary">Showing 0 students</span>
+            <div class="pagination"><button type="button" aria-label="Previous page" disabled>‹</button><button class="current-page" type="button" aria-current="page">1</button><button type="button" aria-label="Next page" disabled>›</button></div>
+          </div>
+        </section>
+
+        <footer class="page-footer"><span>© 2026 Northstar Academy</span><span>Fee management <span class="footer-separator">·</span> Academic year 2026–27</span></footer>
+      </main>
+    </div>
+
+    <dialog class="payment-dialog" id="payment-dialog" aria-labelledby="dialog-title">
+      <form id="payment-form" method="dialog">
+        <div class="dialog-heading">
+          <div><span class="dialog-kicker">RECORD A PAYMENT</span><h2 id="dialog-title">Add payment</h2></div>
+          <button class="dialog-close" type="button" id="close-dialog" aria-label="Close dialog">×</button>
+        </div>
+        <p class="dialog-student" id="dialog-student"></p>
+        <div class="balance-callout"><span>Remaining balance</span><strong id="dialog-balance">$0</strong></div>
+        <label class="form-label" for="payment-amount">Payment amount</label>
+        <div class="amount-input"><span>$</span><input id="payment-amount" type="number" min="0.01" step="0.01" required></div>
+        <p class="form-error" id="payment-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" type="button" id="cancel-payment">Cancel</button>
+          <button class="button button-primary" type="submit">Save payment</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
