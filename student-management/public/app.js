@@ -1,5 +1,10 @@
 let students = [];
+let attendanceRecords = [];
 const $ = id => document.getElementById(id);
+const today = () => {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+};
 
 async function api(url, options = {}) {
   const response = await fetch(url, options);
@@ -20,9 +25,10 @@ async function load() {
   $('totalStat').textContent = stats.total;
   $('activeStat').textContent = stats.active;
   $('courseStat').textContent = stats.courses;
-  $('documentStat').textContent = stats.documents;
   renderRecent();
   renderStudents();
+  renderAttendanceCourses();
+  await loadAttendance();
 }
 
 function tableRows(records) {
@@ -47,14 +53,113 @@ function setView(view) {
   document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === view));
   $('dashboardView').hidden = view !== 'dashboard';
   $('studentsView').hidden = view !== 'students';
-  $('pageEyebrow').textContent = view === 'dashboard' ? 'Overview' : 'Directory';
-  $('pageTitle').textContent = view === 'dashboard' ? 'Student Dashboard' : 'Students';
+  $('attendanceView').hidden = view !== 'attendance';
+  $('openAdd').hidden = view === 'attendance';
+  if (view === 'dashboard') {
+    $('pageEyebrow').textContent = 'Overview';
+    $('pageTitle').textContent = 'Student Dashboard';
+  } else if (view === 'students') {
+    $('pageEyebrow').textContent = 'Directory';
+    $('pageTitle').textContent = 'Students';
+  } else {
+    $('pageEyebrow').textContent = 'Classroom';
+    $('pageTitle').textContent = 'Attendance Dashboard';
+  }
 }
 
 document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
 $('viewAll').addEventListener('click', () => setView('students'));
 $('searchInput').addEventListener('input', renderStudents);
 $('statusFilter').addEventListener('change', renderStudents);
+$('attendanceDate').value = today();
+$('attendanceDate').addEventListener('change', () => loadAttendance().catch(error => toast(error.message)));
+$('attendanceCourse').addEventListener('change', renderAttendance);
+$('attendanceSearch').addEventListener('input', renderAttendance);
+$('markAllPresent').addEventListener('click', markAllPresent);
+
+function renderAttendanceCourses() {
+  const select = $('attendanceCourse');
+  const selected = select.value;
+  const courses = [...new Set(students.filter(student => student.status === 'Active').map(student => student.course).filter(Boolean))].sort();
+  select.innerHTML = '<option value="">All courses</option>' + courses.map(course => `<option value="${escapeHtml(course)}">${escapeHtml(course)}</option>`).join('');
+  if (courses.includes(selected)) select.value = selected;
+}
+
+async function loadAttendance() {
+  attendanceRecords = await api(`/api/attendance?date=${encodeURIComponent($('attendanceDate').value)}`);
+  renderAttendance();
+}
+
+function renderAttendance() {
+  const query = $('attendanceSearch').value.toLowerCase().trim();
+  const course = $('attendanceCourse').value;
+  const filtered = attendanceRecords.filter(record =>
+    (!course || record.course === course) &&
+    (!query || [record.name, record.rollNumber, record.course].some(value => (value || '').toLowerCase().includes(query)))
+  );
+  const counts = filtered.reduce((result, record) => {
+    if (record.attendanceStatus) result[record.attendanceStatus.toLowerCase()] += 1;
+    return result;
+  }, { present: 0, absent: 0, late: 0 });
+  const marked = counts.present + counts.absent + counts.late;
+  const rate = attendanceRecords.length ? Math.round((counts.present + counts.late) / attendanceRecords.length * 100) : 0;
+  $('presentStat').textContent = counts.present;
+  $('absentStat').textContent = counts.absent;
+  $('lateStat').textContent = counts.late;
+  $('attendanceRateStat').textContent = `${rate}%`;
+  $('attendanceCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'student' : 'students'} · ${marked} marked`;
+
+  if (!filtered.length) {
+    $('attendanceTable').innerHTML = '<div class="empty">No active students match this filter.</div>';
+    return;
+  }
+  $('attendanceTable').innerHTML = `<table><thead><tr><th>Student</th><th>Roll Number</th><th>Course</th><th>Year</th><th>Attendance</th></tr></thead><tbody>${filtered.map(record => `
+    <tr>
+      <td><div class="student-cell"><span class="initials">${escapeHtml(initials(record.name))}</span><div class="student-name"><strong>${escapeHtml(record.name)}</strong><small>${escapeHtml(record.email || 'No email')}</small></div></div></td>
+      <td>${escapeHtml(record.rollNumber)}</td><td>${escapeHtml(record.course)}</td><td>${escapeHtml(record.year || '—')}</td>
+      <td><select class="attendance-status ${record.attendanceStatus ? `is-${record.attendanceStatus.toLowerCase()}` : ''}" aria-label="Attendance status for ${escapeHtml(record.name)}" onchange="saveAttendance('${record.studentId}', this.value)"><option value="">Not marked</option><option value="Present" ${record.attendanceStatus === 'Present' ? 'selected' : ''}>Present</option><option value="Absent" ${record.attendanceStatus === 'Absent' ? 'selected' : ''}>Absent</option><option value="Late" ${record.attendanceStatus === 'Late' ? 'selected' : ''}>Late</option></select></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+window.saveAttendance = async (studentId, status) => {
+  if (!status) return;
+  try {
+    await api('/api/attendance', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studentId, date: $('attendanceDate').value, status })
+    });
+    await loadAttendance();
+    toast('Attendance saved');
+  } catch (error) {
+    toast(error.message);
+    await loadAttendance();
+  }
+};
+
+async function markAllPresent() {
+  const course = $('attendanceCourse').value;
+  const query = $('attendanceSearch').value.toLowerCase().trim();
+  const targets = attendanceRecords.filter(record =>
+    (!course || record.course === course) &&
+    (!query || [record.name, record.rollNumber, record.course].some(value => (value || '').toLowerCase().includes(query)))
+  );
+  if (!targets.length) return toast('There are no students to mark');
+  try {
+    for (const student of targets) {
+      await api('/api/attendance', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ studentId: student.studentId, date: $('attendanceDate').value, status: 'Present' })
+      });
+    }
+    await loadAttendance();
+    toast(`Marked ${targets.length} students present`);
+  } catch (error) {
+    toast(error.message);
+    await loadAttendance();
+  }
+}
 
 function openForm(student = null) {
   $('studentForm').reset();
@@ -86,7 +191,7 @@ $('studentForm').addEventListener('submit', async event => {
 window.editStudent = id => openForm(students.find(s => s.id === id));
 window.deleteStudent = async id => {
   const student = students.find(s => s.id === id);
-  if (!student || !confirm(`Delete ${student.name}'s record? This will also remove uploaded documents.`)) return;
+  if (!student || !confirm(`Delete ${student.name}'s record?`)) return;
   await api(`/api/students/${id}`, { method: 'DELETE' });
   toast('Student deleted');
   await load();
@@ -100,41 +205,12 @@ window.showDetails = async id => {
     ${detail('Roll number', student.rollNumber)}${detail('Course', student.course)}${detail('Academic year', student.year)}${detail('Section', student.section)}
     ${detail('Email', student.email)}${detail('Phone', student.phone)}${detail('Date of birth', student.dateOfBirth)}${detail('Gender', student.gender)}
     ${detail('Guardian', student.guardianName)}${detail('Guardian phone', student.guardianPhone)}${detail('Status', student.status)}${detail('Address', student.address)}
-  </div><div class="documents"><h3>Documents</h3><div class="upload-row"><input type="file" id="documentFile"><button class="primary" id="uploadDocument">Upload</button></div><div id="documentList"></div></div>`;
-  renderDocuments(student);
-  $('uploadDocument').onclick = () => uploadDocument(student.id);
+  </div>`;
   $('closeDetails').onclick = () => $('detailsDialog').close();
   $('detailsDialog').showModal();
 };
 
 function detail(label, value) { return `<div><small>${escapeHtml(label)}</small><strong>${escapeHtml(value || '—')}</strong></div>`; }
-function renderDocuments(student) {
-  const documents = student.documents || [];
-  $('documentList').innerHTML = documents.length ? documents.map(d => `<div class="document-row"><span>⌑ ${escapeHtml(d.name)} · ${formatBytes(d.size)}</span><div><a class="icon-button" title="Download" href="/api/documents/${encodeURIComponent(d.filename)}">↓</a> <button class="icon-button" title="Delete" onclick="deleteDocument('${student.id}','${d.id}')">×</button></div></div>`).join('') : '<div class="empty" style="padding:25px">No documents uploaded</div>';
-}
-
-async function uploadDocument(studentId) {
-  const file = $('documentFile').files[0];
-  if (!file) return toast('Please choose a file');
-  const form = new FormData(); form.append('document', file);
-  try {
-    await api(`/api/students/${studentId}/documents`, { method: 'POST', body: form });
-    await load();
-    const student = students.find(s => s.id === studentId);
-    renderDocuments(student);
-    toast('Document uploaded');
-  } catch (error) { toast(error.message); }
-}
-
-window.deleteDocument = async (studentId, documentId) => {
-  if (!confirm('Delete this document?')) return;
-  await api(`/api/students/${studentId}/documents/${documentId}`, { method: 'DELETE' });
-  await load();
-  const student = students.find(s => s.id === studentId);
-  renderDocuments(student); toast('Document deleted');
-};
-
-function formatBytes(bytes) { if (!bytes) return '0 B'; const units = ['B','KB','MB','GB']; const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1); return `${(bytes / 1024 ** index).toFixed(index ? 1 : 0)} ${units[index]}`; }
 function toast(message) { const element = $('toast'); element.textContent = message; element.classList.add('show'); setTimeout(() => element.classList.remove('show'), 2600); }
 
 load().catch(error => toast(error.message));

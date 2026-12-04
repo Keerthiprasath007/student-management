@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="attendance.css">
 </head>
 <body>
   <aside class="sidebar">
@@ -15,6 +16,7 @@
     <nav>
       <button class="nav-item active" data-view="dashboard"><span>▦</span>Dashboard</button>
       <button class="nav-item" data-view="students"><span>♙</span>Students</button>
+      <button class="nav-item" data-view="attendance"><span>✓</span>Attendance</button>
     </nav>
     <div class="sidebar-foot"><span class="avatar">A</span><div><strong>Administrator</strong><small>School account</small></div></div>
   </aside>
@@ -30,7 +32,6 @@
         <article><div class="stat-icon blue">♙</div><div><p>Total Students</p><strong id="totalStat">0</strong></div></article>
         <article><div class="stat-icon green">✓</div><div><p>Active Students</p><strong id="activeStat">0</strong></div></article>
         <article><div class="stat-icon purple">▤</div><div><p>Courses</p><strong id="courseStat">0</strong></div></article>
-        <article><div class="stat-icon orange">⌑</div><div><p>Documents</p><strong id="documentStat">0</strong></div></article>
       </div>
       <div class="panel">
         <div class="panel-head"><div><h2>Recent Students</h2><p>Latest student records</p></div><button class="text-button" id="viewAll">View all →</button></div>
@@ -44,6 +45,25 @@
         <select id="statusFilter"><option value="">All statuses</option><option>Active</option><option>Inactive</option><option>Graduated</option></select>
       </div>
       <div class="panel"><div class="panel-head"><div><h2>All Students</h2><p id="studentCount">0 records</p></div></div><div id="studentTable" class="table-wrap"></div></div>
+    </section>
+
+    <section id="attendanceView" hidden>
+      <div class="attendance-toolbar">
+        <label class="date-control">Attendance date<input id="attendanceDate" type="date"></label>
+        <label class="course-control">Course<select id="attendanceCourse"><option value="">All courses</option></select></label>
+        <label class="search attendance-search"><span>⌕</span><input id="attendanceSearch" type="search" placeholder="Search students..."></label>
+        <button class="secondary" id="markAllPresent">Mark all present</button>
+      </div>
+      <div class="stats attendance-stats">
+        <article><div class="stat-icon green">✓</div><div><p>Present</p><strong id="presentStat">0</strong></div></article>
+        <article><div class="stat-icon orange">×</div><div><p>Absent</p><strong id="absentStat">0</strong></div></article>
+        <article><div class="stat-icon purple">◷</div><div><p>Late</p><strong id="lateStat">0</strong></div></article>
+        <article><div class="stat-icon blue">%</div><div><p>Attendance Rate</p><strong id="attendanceRateStat">0%</strong></div></article>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Class Attendance</h2><p id="attendanceCount">0 students</p></div><span class="attendance-hint">Changes save automatically</span></div>
+        <div id="attendanceTable" class="table-wrap"></div>
+      </div>
     </section>
   </main>
 

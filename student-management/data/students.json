@@ -17,5 +17,24 @@
     "documents": [],
     "createdAt": "2026-12-04T07:19:57.830Z",
     "updatedAt": "2026-12-04T07:19:57.830Z"
+  },
+  {
+    "id": "a06b059d-57fd-45c2-a2f7-84c006f63104",
+    "name": "h",
+    "rollNumber": "65446",
+    "course": "cs",
+    "year": "",
+    "section": "",
+    "email": "",
+    "phone": "",
+    "dateOfBirth": "",
+    "gender": "",
+    "address": "",
+    "guardianName": "",
+    "guardianPhone": "",
+    "status": "Inactive",
+    "documents": [],
+    "createdAt": "2026-12-04T09:59:49.917Z",
+    "updatedAt": "2026-12-04T09:59:49.917Z"
   }
 ]
