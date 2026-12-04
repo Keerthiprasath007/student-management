@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">S</span><div><strong>Scholar</strong><small>Management</small></div></div>
+    <nav>
+      <button class="nav-item active" data-view="dashboard"><span>▦</span>Dashboard</button>
+      <button class="nav-item" data-view="students"><span>♙</span>Students</button>
+    </nav>
+    <div class="sidebar-foot"><span class="avatar">A</span><div><strong>Administrator</strong><small>School account</small></div></div>
+  </aside>
+
+  <main>
+    <header>
+      <div><p class="eyebrow" id="pageEyebrow">Overview</p><h1 id="pageTitle">Student Dashboard</h1></div>
+      <button class="primary" id="openAdd">＋ Add Student</button>
+    </header>
+
+    <section id="dashboardView">
+      <div class="stats">
+        <article><div class="stat-icon blue">♙</div><div><p>Total Students</p><strong id="totalStat">0</strong></div></article>
+        <article><div class="stat-icon green">✓</div><div><p>Active Students</p><strong id="activeStat">0</strong></div></article>
+        <article><div class="stat-icon purple">▤</div><div><p>Courses</p><strong id="courseStat">0</strong></div></article>
+        <article><div class="stat-icon orange">⌑</div><div><p>Documents</p><strong id="documentStat">0</strong></div></article>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Recent Students</h2><p>Latest student records</p></div><button class="text-button" id="viewAll">View all →</button></div>
+        <div id="recentTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="studentsView" hidden>
+      <div class="toolbar">
+        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search name, roll number or course..."></label>
+        <select id="statusFilter"><option value="">All statuses</option><option>Active</option><option>Inactive</option><option>Graduated</option></select>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h2>All Students</h2><p id="studentCount">0 records</p></div></div><div id="studentTable" class="table-wrap"></div></div>
+    </section>
+  </main>
+
+  <dialog id="studentDialog">
+    <form id="studentForm">
+      <div class="dialog-head"><div><p class="eyebrow">Student record</p><h2 id="dialogTitle">Add New Student</h2></div><button type="button" class="icon-button" id="closeDialog">×</button></div>
+      <input type="hidden" id="studentId">
+      <div class="form-grid">
+        <label>Full name *<input id="name" required placeholder="Enter full name"></label>
+        <label>Roll number *<input id="rollNumber" required placeholder="e.g. STU-2026-001"></label>
+        <label>Course *<input id="course" required placeholder="e.g. Computer Science"></label>
+        <label>Academic year<input id="year" placeholder="e.g. 2nd Year"></label>
+        <label>Section<input id="section" placeholder="e.g. A"></label>
+        <label>Status<select id="status"><option>Active</option><option>Inactive</option><option>Graduated</option></select></label>
+        <label>Email address<input id="email" type="email" placeholder="student@email.com"></label>
+        <label>Phone number<input id="phone" placeholder="Phone number"></label>
+        <label>Date of birth<input id="dateOfBirth" type="date"></label>
+        <label>Gender<select id="gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></label>
+        <label>Guardian name<input id="guardianName" placeholder="Guardian full name"></label>
+        <label>Guardian phone<input id="guardianPhone" placeholder="Guardian phone"></label>
+        <label class="wide">Address<textarea id="address" rows="2" placeholder="Residential address"></textarea></label>
+      </div>
+      <p id="formError" class="error" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Cancel</button><button type="submit" class="primary">Save Student</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detailsDialog">
+    <div class="dialog-head"><div><p class="eyebrow">Student profile</p><h2 id="detailsName">Student Details</h2></div><button type="button" class="icon-button" id="closeDetails">×</button></div>
+    <div id="detailsContent"></div>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

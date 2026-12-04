@@ -1,0 +1,21 @@
+[
+  {
+    "id": "feb5df74-6582-49af-8288-e8c6e86e6ed3",
+    "name": "keerthi",
+    "rollNumber": "26",
+    "course": "cs",
+    "year": "3rd",
+    "section": "a",
+    "email": "",
+    "phone": "",
+    "dateOfBirth": "2005-04-05",
+    "gender": "Male",
+    "address": "000222111545",
+    "guardianName": "raj",
+    "guardianPhone": "6369702853",
+    "status": "Active",
+    "documents": [],
+    "createdAt": "2026-12-04T07:19:57.830Z",
+    "updatedAt": "2026-12-04T07:19:57.830Z"
+  }
+]
