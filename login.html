@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScholarGrid — Student Login Portal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%231d4ed8'/%3E%3Cpath d='M14 6L23 10.5L14 15L5 10.5L14 6Z' stroke='white' stroke-width='2' fill='none'/%3E%3Cpath d='M8.5 13V18.5C8.5 20 11 21.8 14 21.8C17 21.8 19.5 20 19.5 18.5V13' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <main class="portal-shell">
+    <!-- Left Column: Live Interactive Student Smart ID Pass -->
+    <section class="pass-showcase" aria-label="Interactive Student ID Card Preview">
+      <header class="brand-bar">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <path d="M14 4L25 9.5L14 15L3 9.5L14 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M7 12.2V19C7 20.8 10.1 23 14 23C17.9 23 21 20.8 21 19V12.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M24 10.5V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-name">ScholarGrid</span>
+          <span class="brand-sub">Student Academic Portal</span>
+        </div>
+        <div class="live-status" title="Student authentication gateway online">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>AY 2026–27</span>
+        </div>
+      </header>
+
+      <div class="stage-copy">
+        <span class="eyebrow">DIGITAL STUDENT CREDENTIAL</span>
+        <h1 class="stage-title">One pass for classes, grades, and campus life.</h1>
+        <p class="stage-desc">
+          Enter your Student Roll Number or university email to activate your live campus pass. Flip the card anytime for sample student credentials.
+        </p>
+      </div>
+
+      <!-- 3D Tilt + Flip Interactive Student ID Card -->
+      <div class="card-stage">
+        <div class="id-card-tilt" id="cardTilt">
+          <div class="id-card-flipper" id="cardFlipper">
+            <!-- FRONT OF STUDENT ID CARD -->
+            <article class="id-card id-card-front" aria-label="Student ID Pass Front">
+              <div class="holo-foil" aria-hidden="true"></div>
+
+              <div class="card-top">
+                <div class="uni-badge">
+                  <span class="chip-sim" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                  </span>
+                  <div>
+                    <div class="uni-title">CRESTWOOD UNIVERSITY</div>
+                    <div class="uni-dept">STUDENT IDENTITY PASS</div>
+                  </div>
+                </div>
+                <span class="clearance-pill" id="cardProgramBadge">STUDENT • ACTIVE</span>
+              </div>
+
+              <div class="card-identity">
+                <div class="avatar-frame" aria-hidden="true">
+                  <span class="avatar-initials" id="cardInitials">ST</span>
+                  <span class="avatar-ring"></span>
+                </div>
+                <div class="identity-meta">
+                  <div class="meta-label">STUDENT HOLDER</div>
+                  <div class="holder-name" id="cardHolderName">Awaiting Student ID</div>
+                  <div class="holder-id-row">
+                    <span class="mono-id" id="cardSerial">--- • ---- • ----</span>
+                    <span class="verify-tag" id="cardVerifyTag">UNVERIFIED</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-telemetry">
+                <div class="telemetry-cell">
+                  <span class="cell-label">ENROLLED PROGRAM</span>
+                  <span class="cell-value" id="cardProgram">Undergraduate • Sem II</span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="cell-label">PASSKEY SHIELD</span>
+                  <span class="cell-value key-meter">
+                    <span class="key-bars" id="keyBars" aria-hidden="true">
+                      <i></i><i></i><i></i><i></i>
+                    </span>
+                    <span id="keyStatusLabel">LOCKED</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="card-bottom">
+                <div class="barcode-wrap" aria-hidden="true">
+                  <svg id="liveBarcode" class="live-barcode" viewBox="0 0 180 28" preserveAspectRatio="none"></svg>
+                  <span class="barcode-caption" id="barcodeCaption">STUDENT TOKEN • IDLE</span>
+                </div>
+                <button type="button" class="flip-btn" id="flipToBackBtn" aria-label="Flip student card to view sample login credentials">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                    <path d="M16 16h5v5"/>
+                  </svg>
+                  <span>Flip Pass</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- BACK OF STUDENT ID CARD -->
+            <article class="id-card id-card-back" aria-label="Student ID Pass Back with Sample Credentials" aria-hidden="true" id="cardBackFace">
+              <div class="mag-stripe" aria-hidden="true"></div>
+              <div class="back-body">
+                <div class="back-header">
+                  <div>
+                    <div class="meta-label">SAMPLE STUDENT CREDENTIALS</div>
+                    <h2 class="back-title">Demo Student Passes</h2>
+                  </div>
+                  <button type="button" class="flip-btn" id="flipToFrontBtn" aria-label="Flip student card back to front">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                      <path d="M21 3v5h-5"/>
+                      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+                      <path d="M8 16H3v5"/>
+                    </svg>
+                    <span>Front</span>
+                  </button>
+                </div>
+
+                <p class="back-note">Click either student pass below to autofill the sign-in form:</p>
+
+                <div class="demo-pass-list">
+                  <button type="button" class="demo-chip" data-demo-key="ug">
+                    <span class="demo-chip-role">B.TECH CSE • SEM II</span>
+                    <span class="demo-chip-id">STU-2026-0418</span>
+                    <span class="demo-chip-pass">Aanya Sharma &bull; Pass: Student@2026</span>
+                  </button>
+                  <button type="button" class="demo-chip" data-demo-key="pg">
+                    <span class="demo-chip-role">M.SC DATA SCIENCE</span>
+                    <span class="demo-chip-id">STU-PG-2094</span>
+                    <span class="demo-chip-pass">Kabir Verma &bull; Pass: Scholar@2026</span>
+                  </button>
+                </div>
+
+                <div class="back-footer">
+                  <span>Encrypted Student Session • ScholarGrid</span>
+                  <span>Student Helpdesk: ext. 2100</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <footer class="showcase-footer">
+        <div class="metric-pill">
+          <span class="metric-k">PORTAL</span>
+          <span class="metric-v">Students Only</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-k">TERM</span>
+          <span class="metric-v">Semester II</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-k">MODULES</span>
+          <span class="metric-v">Attendance &amp; Results</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Right Column: Student Authentication Panel -->
+    <section class="auth-panel" aria-label="Student Sign In Form">
+      <div class="panel-top-controls">
+        <div class="session-tag">STUDENT PORTAL</div>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme" aria-pressed="false">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+      </div>
+
+      <!-- View 1: Student Login Form -->
+      <div class="auth-view active" id="loginView">
+        <div class="auth-header">
+          <h2>Student Sign In</h2>
+          <p>Access your timetable, course materials, attendance record, exam results, and fee statements.</p>
+        </div>
+
+        <form id="loginForm" class="login-form" novalidate>
+          <div class="form-banner" id="formBanner" role="status" aria-live="polite" hidden></div>
+
+          <div class="field-group">
+            <label for="studentIdInput">Student Roll No or University Email</label>
+            <div class="input-frame" id="studentIdFrame">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="14" x="3" y="5" rx="2"/><path d="M7 15h4M15 11h2M7 11h4"/>
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="studentIdInput"
+                name="studentId"
+                autocomplete="username"
+                placeholder="e.g. STU-2026-0418 or aanya@crestwood.edu"
+                aria-describedby="studentIdError"
+                required
+              >
+              <button type="button" class="clear-btn" id="clearIdBtn" aria-label="Clear student ID input" hidden>
+                &times;
+              </button>
+            </div>
+            <p class="field-error" id="studentIdError" role="alert" hidden></p>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="passwordInput">Student Password</label>
+              <span class="caps-warning" id="capsWarning" hidden>Caps Lock is ON</span>
+            </div>
+            <div class="input-frame" id="passwordFrame">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+              <input
+                type="password"
+                id="passwordInput"
+                name="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                aria-describedby="passwordError"
+                required
+              >
+              <button type="button" class="visibility-btn" id="togglePasswordBtn" aria-label="Show password" aria-pressed="false">
+                <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>
+                </svg>
+              </button>
+            </div>
+            <p class="field-error" id="passwordError" role="alert" hidden></p>
+          </div>
+
+          <div class="form-utilities">
+            <label class="checkbox-control">
+              <input type="checkbox" id="rememberDevice" name="rememberDevice">
+              <span class="checkbox-box" aria-hidden="true"></span>
+              <span>Keep me signed in on this device</span>
+            </label>
+            <button type="button" class="text-link" id="openForgotBtn">Forgot password?</button>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <span class="btn-label">Sign In to Student Portal</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </button>
+        </form>
+
+        <div class="demo-bar">
+          <span>Testing?</span>
+          <button type="button" class="demo-fill-inline" id="quickDemoBtn">Autofill Demo Student</button>
+          <span class="sep" aria-hidden="true">&bull;</span>
+          <button type="button" class="demo-fill-inline" id="peekAllDemosBtn">Flip card for sample passes</button>
+        </div>
+      </div>
+
+      <!-- View 2: Student Password Recovery View -->
+      <div class="auth-view" id="forgotView" hidden>
+        <button type="button" class="back-nav" id="backToLoginBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          Back to student sign in
+        </button>
+
+        <div class="auth-header">
+          <h2>Reset Student Password</h2>
+          <p>Enter your Student Roll Number or university email to receive a password reset link or OTP.</p>
+        </div>
+
+        <form id="forgotForm" class="login-form" novalidate>
+          <div class="form-banner" id="forgotBanner" role="status" aria-live="polite" hidden></div>
+
+          <div class="field-group">
+            <label for="recoveryInput">Student Roll No or University Email</label>
+            <div class="input-frame" id="recoveryFrame">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="recoveryInput"
+                name="recoveryId"
+                placeholder="e.g. STU-2026-0418 or aanya@crestwood.edu"
+                aria-describedby="recoveryError"
+                required
+              >
+            </div>
+            <p class="field-error" id="recoveryError" role="alert" hidden></p>
+          </div>
+
+          <fieldset class="recovery-channels">
+            <legend>Delivery Channel</legend>
+            <label class="channel-option">
+              <input type="radio" name="channel" value="email" checked>
+              <span>University Email</span>
+            </label>
+            <label class="channel-option">
+              <input type="radio" name="channel" value="sms">
+              <span>Registered Student Mobile OTP</span>
+            </label>
+          </fieldset>
+
+          <button type="submit" class="submit-btn" id="sendRecoveryBtn">
+            <span class="btn-label">Send Reset Instructions</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- View 3: Verified Student Session Summary -->
+      <div class="auth-view" id="successView" hidden>
+        <div class="verified-seal" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+        <div class="auth-header">
+          <span class="eyebrow">STUDENT PASS VERIFIED</span>
+          <h2 id="successTitle">Welcome back!</h2>
+          <p id="successSummary">Your student account is authenticated for this session.</p>
+        </div>
+
+        <dl class="session-receipt" id="sessionReceipt">
+          <div>
+            <dt>Program</dt>
+            <dd id="receiptProgram">B.Tech CSE • Sem II</dd>
+          </div>
+          <div>
+            <dt>Student ID</dt>
+            <dd class="mono-id" id="receiptId">STU-2026-0418</dd>
+          </div>
+          <div>
+            <dt>Session Token</dt>
+            <dd class="mono-id" id="receiptToken">SGR-8F29-A410</dd>
+          </div>
+          <div>
+            <dt>Device Preference</dt>
+            <dd id="receiptTrust">Standard Session</dd>
+          </div>
+        </dl>
+
+        <div class="success-actions">
+          <button type="button" class="submit-btn" id="switchAccountBtn">
+            <span>Sign Out / Switch Student</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="login.js"></script>
+</body>
+</html>
